@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Change Agent CMS Site Template
 
-## Getting Started
+A [Payload CMS](https://payloadcms.com) site template for Forge: Next.js +
+Payload + Postgres, deployed to Vercel as a serverless app (no dedicated Node
+process). Clients edit content in the `/admin` dashboard; the Forge agent
+builds pages and features around it.
 
-First, run the development server:
+## Stack
 
-```bash
+- Next.js 16 (App Router) — runs on Vercel's `nextjs` framework preset
+- Payload 3 (`@payloadcms/db-postgres`) with a Neon-compatible Postgres database
+- Media storage: Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, local disk otherwise
+- Rich text: Lexical editor
+
+## Collections
+
+- `pages` — title, slug, Lexical `content`, `publishedAt`; drafts + versions. Anonymous visitors read published pages only.
+- `media` — uploads with `alt` text
+- `users` — CMS admins
+
+## Local development
+
+```sh
+cp .env.example .env   # fill DATABASE_URI + PAYLOAD_SECRET
+npm install
+npm run generate:types
+npx payload migrate
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+- Site: http://localhost:3000
+- Admin: http://localhost:3000/admin — the first visit shows Payload's
+  create-first-user screen; whoever completes it owns the CMS.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Forge integration notes
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- The Vercel project is created with the `nextjs` framework preset and builds
+  with `payload migrate && next build` semantics — migrations run before every
+  build.
+- `DATABASE_URL` / `DATABASE_URL_UNPOOLED` are wired by `forge_provision_database`.
+- `BLOB_READ_WRITE_TOKEN` is wired by `forge_enable_site_media`.
+- `GET /forge-health` (alias `GET /__forge_health`) is the preview health check.
+- Content is edited through the CMS (Local API / REST / admin), never by
+  hand-editing rendered HTML.
