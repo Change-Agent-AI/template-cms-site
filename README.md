@@ -9,7 +9,8 @@ builds pages and features around it.
 
 - Next.js 16 (App Router) — runs on Vercel's `nextjs` framework preset
 - Payload 3 (`@payloadcms/db-postgres`) with a Neon-compatible Postgres database
-- Media storage: Vercel Blob when `BLOB_READ_WRITE_TOKEN` is set, local disk otherwise
+- Media storage: the site's Vercel Blob store via OIDC (Workload Identity)
+  when both `VERCEL` and `BLOB_STORE_ID` are set — local disk otherwise
 - Rich text: Lexical editor
 
 ## Collections
@@ -38,7 +39,10 @@ npm run dev
   with `payload migrate && next build` semantics — migrations run before every
   build.
 - `DATABASE_URL` / `DATABASE_URL_UNPOOLED` are wired by `forge_provision_database`.
-- `BLOB_READ_WRITE_TOKEN` is wired by `forge_enable_site_media`.
+- `BLOB_STORE_ID` (+ Vercel's OIDC token plumbing) is wired by `forge_enable_site_media`;
+  the template ships a template-local Blob adapter that authenticates with Vercel
+  Workload Identity (`src/lib/storage/vercelBlob.ts` — swap to the official plugin
+  when payloadcms/payload#19303 ships).
 - `GET /forge-health` (alias `GET /__forge_health`) is the preview health check.
 - Content is edited through the CMS (Local API / REST / admin), never by
   hand-editing rendered HTML.

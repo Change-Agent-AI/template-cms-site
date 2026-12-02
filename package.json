@@ -15,9 +15,10 @@
   "dependencies": {
     "@payloadcms/db-postgres": "3.94.2",
     "@payloadcms/next": "3.94.2",
+    "@payloadcms/plugin-cloud-storage": "^3.94.2",
     "@payloadcms/richtext-lexical": "3.94.2",
-    "@payloadcms/storage-vercel-blob": "^3.94.2",
     "@payloadcms/translations": "3.94.2",
+    "@vercel/blob": "^2.9.0",
     "cross-env": "^10.1.0",
     "dotenv": "^16.6.1",
     "graphql": "^16.15.0",

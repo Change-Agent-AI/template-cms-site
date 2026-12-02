@@ -1,10 +1,11 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
 import path from 'path'
 import { buildConfig } from 'payload'
 import { fileURLToPath } from 'url'
 import sharp from 'sharp'
+
+import { vercelBlobStorage } from './lib/storage/vercelBlob'
 
 import { Media } from './collections/Media'
 import { Pages } from './collections/Pages'
@@ -38,19 +39,14 @@ export default buildConfig({
   }),
   sharp,
   plugins: [
-    // Media lives in Vercel Blob on deployments that have a token wired (Forge
-    // provisions one per site via forge_enable_site_media). Without a token —
-    // local dev, or the sandbox preview before provisioning — media falls back
-    // to local disk storage so the admin still works end to end.
-    ...(process.env.BLOB_READ_WRITE_TOKEN
-      ? [
-          vercelBlobStorage({
-            collections: {
-              media: true,
-            },
-            token: process.env.BLOB_READ_WRITE_TOKEN,
-          }),
-        ]
-      : []),
+    // Media lives in the site's Vercel Blob store when Forge has wired
+    // BLOB_STORE_ID (forge_enable_site_media). Without it — local dev, the
+    // sandbox preview — media falls back to local disk: OIDC auth only
+    // resolves inside Vercel's runtime. See src/lib/storage/vercelBlob.ts.
+    vercelBlobStorage({
+      collections: {
+        media: true,
+      },
+    }),
   ],
 })
