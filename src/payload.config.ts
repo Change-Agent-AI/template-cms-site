@@ -33,6 +33,11 @@ export default buildConfig({
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
   db: postgresAdapter({
+    // Schema changes land via committed migrations (`payload migrate`), which
+    // both the deploy build and the sandbox preview run before the server
+    // starts. Live schema push on init would add a fragile multi-minute
+    // introspection round-trip to Neon on every dev-server boot.
+    push: false,
     pool: {
       connectionString,
     },
